@@ -13,3 +13,8 @@ app.include_router(api_router, prefix=settings.api_v1_prefix)
 @app.get("/", tags=["system"])
 def root() -> dict[str, str]:
     return {"service": settings.app_name, "status": "ok", "docs": "/docs", "health": "/api/v1/health"}
+
+
+@app.get(settings.api_v1_prefix, tags=["system"])
+def api_root() -> dict[str, str]:
+    return {"service": settings.app_name, "status": "ok", "docs": "/docs", "health": f"{settings.api_v1_prefix}/health"}
