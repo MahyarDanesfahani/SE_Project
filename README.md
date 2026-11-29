@@ -75,6 +75,18 @@ alembic upgrade head
 python scripts/seed.py
 ```
 
+برای اجرای سریع Local Demo، فایل `backend/.env` از SQLite استفاده می‌کند؛ این فایل محلی است و نباید commit شود. محیط تحویل همچنان PostgreSQL است.
+
+حساب نمایشی Local Demo:
+
+```text
+email: demo@znu.local
+password: Demo12345!
+role: student
+```
+
+این حساب فقط برای محیط محلی ساخته شده و مدیر نیست.
+
 ## وضعیت
 
 این پروژه در فاز صفر توسعه است. قابلیت‌ها نباید تا زمان پیاده‌سازی واقعی، تست و ثبت در [IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md) تکمیل‌شده تلقی شوند.

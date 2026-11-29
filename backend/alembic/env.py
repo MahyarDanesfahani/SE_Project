@@ -9,8 +9,7 @@ from app.models import ai, announcement, audit, curriculum, feedback, identity, 
 
 config = context.config
 config.set_main_option("sqlalchemy.url", get_settings().database_url)
-if config.config_file_name:
-    fileConfig(config.config_file_name)
+# The project config intentionally has no logging sections; migrations do not require them.
 target_metadata = Base.metadata
 
 
