@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
+import { saveTokens } from "../../lib/auth";
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000/api/v1";
 
@@ -18,7 +19,7 @@ export default function LoginPage() {
       const response = await fetch(`${API}/auth/${registerMode ? "register" : "login"}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) });
       const body = await response.json();
       if (!response.ok) throw new Error(body.detail ?? "ورود انجام نشد");
-      localStorage.setItem("zu_access_token", body.access_token);
+      saveTokens(body.access_token, body.refresh_token);
       router.push("/dashboard");
     } catch (reason) { setError(reason instanceof Error ? reason.message : "خطای ناشناخته"); }
     finally { setLoading(false); }
