@@ -6,6 +6,7 @@ from pydantic import AnyHttpUrl, BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.audit import record_audit
 from app.db.session import get_db
 from app.models import Announcement, User
 from app.modules.identity.dependencies import get_current_user, require_admin
@@ -38,6 +39,8 @@ def create_announcement(payload: AnnouncementCreate, user: User = Depends(requir
     db.add(announcement)
     db.commit()
     db.refresh(announcement)
+    record_audit(db, user.id, "announcement.create", "announcement", str(announcement.id))
+    db.commit()
     return announcement
 
 

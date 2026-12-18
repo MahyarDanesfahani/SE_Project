@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.audit import record_audit
 from app.core.config import get_settings
 from app.core.security import create_access_token, create_refresh_token, hash_password, hash_refresh_token, verify_password
 from app.db.session import get_db
@@ -30,6 +31,7 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> TokenRe
     db.add(user)
     db.commit()
     db.refresh(user)
+    record_audit(db, user.id, "auth.register", "user", str(user.id))
     return _issue_tokens(user, db)
 
 
@@ -39,6 +41,7 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse
     user = db.scalar(select(User).where(User.email == email))
     if user is None or not verify_password(payload.password, user.password_hash):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="ایمیل یا رمز عبور نادرست است")
+    record_audit(db, user.id, "auth.login", "user", str(user.id))
     return _issue_tokens(user, db)
 
 
@@ -59,6 +62,7 @@ def logout(payload: RefreshRequest, db: Session = Depends(get_db)) -> None:
     session = db.scalar(select(AuthSession).where(AuthSession.refresh_token_hash == hash_refresh_token(payload.refresh_token), AuthSession.revoked_at.is_(None)))
     if session is not None:
         session.revoked_at = datetime.now(timezone.utc)
+        record_audit(db, session.user_id, "auth.logout", "auth_session", str(session.id))
         db.commit()
 
 

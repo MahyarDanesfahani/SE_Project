@@ -2,6 +2,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
+from app.core.audit import record_audit
 from app.db.session import get_db
 from app.models import AIConversation, AIMessage, User
 from app.modules.ai.provider import NotConfiguredProvider
@@ -31,5 +32,7 @@ def chat(payload: ChatRequest, user: User = Depends(get_current_user), db: Sessi
     db.add(AIMessage(conversation_id=conversation.id, role="user", content=payload.message, provider="local"))
     reply = NotConfiguredProvider().reply(payload.message)
     db.add(AIMessage(conversation_id=conversation.id, role="assistant", content=reply.content, provider=reply.provider))
+    db.commit()
+    record_audit(db, user.id, "ai.chat", "ai_conversation", str(conversation.id), metadata={"provider": reply.provider})
     db.commit()
     return ChatResponse(conversation_id=conversation.id, provider=reply.provider, configured=reply.configured, reply=reply.content)
