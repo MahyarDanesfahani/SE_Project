@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.audit import record_audit
 from app.db.session import get_db
 from app.models import Course, GradeRecord, User
 from app.modules.identity.dependencies import get_current_user
@@ -41,6 +42,10 @@ def create_grade(payload: GradeCreate, user: User = Depends(get_current_user), d
     db.add(record)
     db.commit()
     db.refresh(record)
+    record_audit(
+        db, user.id, "grade.create", "grade", str(record.id), metadata={"source": payload.source}
+    )
+    db.commit()
     return record
 
 
